@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#090d16">
-<title>Privacy Studio Pro v2.7 — Complete Anti-Crash AI Suite</title>
+<title>Privacy Studio Pro v2.8 — Complete Anti-Crash AI Suite</title>
 <style>
   :root {
     --bg: #090d16;
@@ -129,12 +129,12 @@
 
   .canvas-wrap {
     position: relative; width: 100%; overflow: hidden; border-radius: 12px;
-    background-image: linear-gradient(45deg, #161e2e 25%, transparent 25%),
-      linear-gradient(-45deg, #161e2e 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #161e2e 75%),
-      linear-gradient(-45deg, transparent 75%, #161e2e 75%);
-    background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0;
-    background-color: #0b101b; border: 1px solid #374151;
+    background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+      linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+      linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+    background-size: 18px 18px; background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    background-color: #ffffff; border: 1px solid #374151;
     display: flex; align-items: center; justify-content: center; min-height: 220px;
   }
   .canvas-wrap canvas, .canvas-wrap img { max-width: 100%; max-height: 460px; display: block; touch-action: none; }
@@ -231,7 +231,7 @@
       </svg>
     </div>
     <span>Privacy Studio</span>
-    <span class="ver-badge" id="appVersionBadge">v2.7</span>
+    <span class="ver-badge" id="appVersionBadge">v2.8</span>
     <span class="badge" id="netBadge">OFFLINE READY</span>
   </div>
   <div class="sys-bar">
@@ -927,7 +927,7 @@
 
 <script>
 // ==================== 1. VERSION MANAGER, OFFLINE PWA & MEMORY GUARD ====================
-const APP_VERSION = 'v2.7';
+const APP_VERSION = 'v2.8';
 
 async function clearCacheAndUpdateVersion() {
   try {
@@ -1313,13 +1313,18 @@ function renderBgOutput() {
     pfCtx.drawImage(paperSmallCanvas, 0, 0, w, h);
     const paperData = pfCtx.getImageData(0, 0, w, h).data;
 
-    // ใช้เกณฑ์จับเส้นที่ไวขึ้น (shadowMargin ต่ำลง) เพราะ AI ตัดขอบกระดาษนอกบริเวณข้อความทิ้งให้แล้ว!
-    const shadowMargin = 14 + (edge * 0.38);
-    const inkGain = 2.25 + (edge * 0.03);
+    // =========================================================================
+    // Natural Ink Linear Alpha Matting (เหมือนเขียนบนกระดาษจริง 100% ไม่หนาแบบตรายาง)
+    // - ไม่ขยายพิกเซล (Zero Dilation): เส้นเรียวบางและน้ำหนักกดหนัก-เบาอยู่ครบตามต้นฉบับ
+    // - Linear Alpha: ไล่ความโปร่งแสงตามปริมาณหมึกจริงที่ซึมลงบนเนื้อกระดาษ
+    // - Inverse Alpha Color De-contamination: คืนสีหมึกแท้จริงโดยถอดสีขาวของกระดาษออก
+    // =========================================================================
+    const noiseFloor = 12 + (edge * 0.45); // ตัดเฉพาะพื้นกระดาษและเงาอ่อนๆ (ค่าเริ่มต้น 22 -> noiseFloor = 21.9)
+    const fullInkSpan = 65 + (edge * 0.35); // ช่วงไล่ระดับความเข้มหมึกปากกาจริง (น้ำหนักเบา -> กดหนัก)
     const alphaBuf = new Uint8ClampedArray(total);
 
     for (let p = 0; p < total; p++) {
-      // 1. ตรวจสอบว่าพิกเซลอยู่ในโซนข้อความ/ลายเซ็นที่ AI ตรวจพบหรือไม่ (ตัดกระดาษทั้งแผ่นทิ้ง)
+      // 1. ตัดแผ่นกระดาษ A4 และพื้นโต๊ะนอกบริเวณที่ AI ตรวจพบทิ้งทั้งหมด
       if (aiRegionData && aiRegionData[p * 4 + 3] < 8) {
         alphaBuf[p] = 0;
         continue;
@@ -1332,39 +1337,35 @@ function renderBgOutput() {
       }
 
       const darkness = localPaper - lum[p];
-      const colorInk = Math.max(0, sat[p] - 20) * 1.65;
+      const colorInk = Math.max(0, sat[p] - 18) * 1.35;
       const signal = Math.max(darkness, colorInk);
 
-      if (signal <= shadowMargin) {
+      if (signal <= noiseFloor) {
         alphaBuf[p] = 0;
       } else {
-        let norm = (signal - shadowMargin) / (shadowMargin * 0.95);
-        norm = Math.max(0, Math.min(1, norm));
-        const boosted = 1 - Math.pow(1 - norm, inkGain);
-        alphaBuf[p] = Math.round(boosted * 255);
+        // Linear Alpha Matting: รักษาน้ำหนักมือหนัก-เบาและขอบ Anti-aliasing ตามธรรมชาติ
+        const rawAlpha = ((signal - noiseFloor) / fullInkSpan) * 255;
+        alphaBuf[p] = Math.max(0, Math.min(255, Math.round(rawAlpha)));
       }
     }
 
-    // 2. เสริมความหนาและความต่อเนื่องให้เส้นตัวอักษรที่บาง (Stroke Recovery & Thickening)
+    // 2. กรองเฉพาะจุดฝุ่นเดี่ยว 1 พิกเซล โดยห้ามขยายความหนาเส้น (No Dilation)
     for (let y = 1; y < h - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
         const p = y * w + x;
         const idx = p * 4;
         let a = alphaBuf[p];
 
-        const n1 = alphaBuf[p - 1], n2 = alphaBuf[p + 1], n3 = alphaBuf[p - w], n4 = alphaBuf[p + w];
-        const neighborMax = Math.max(n1, n2, n3, n4);
-
         if (a > 0) {
-          if (neighborMax < 20 && a < 150) {
-            a = 0; // ลบจุดฝุ่นเดี่ยว
-          } else if (neighborMax > 140) {
-            // ดึงความเข้มเส้นที่บางให้หนาชัดเต็มพิกเซล
-            a = Math.min(255, Math.max(a, Math.round(a * 0.45 + neighborMax * 0.65)));
+          const hasNeighbor =
+            alphaBuf[p - 1] > 18 || alphaBuf[p + 1] > 18 ||
+            alphaBuf[p - w] > 18 || alphaBuf[p + w] > 18 ||
+            alphaBuf[p - w - 1] > 18 || alphaBuf[p - w + 1] > 18 ||
+            alphaBuf[p + w - 1] > 18 || alphaBuf[p + w + 1] > 18;
+
+          if (!hasNeighbor && a < 140) {
+            a = 0; // ลบจุดฝุ่นกระดาษโดดเดี่ยว
           }
-        } else if (neighborMax > 210) {
-          // เติมเต็มรอยขาดเล็กๆ 1 พิกเซลบนเส้นปากกาที่บางมาก
-          a = Math.round(neighborMax * 0.55);
         }
 
         // หากเปิดใช้ Gemini AI กรองเฉพาะพิกัดข้อความ ให้ตัดส่วนนอกกรอบทิ้ง
@@ -1383,11 +1384,16 @@ function renderBgOutput() {
         }
 
         d[idx + 3] = a;
+
+        // 3. Inverse Alpha Color De-contamination: ถอดสีขาวของกระดาษออกจากขอบเส้นหมึก
+        // เพื่อให้สีหมึกปากกาน้ำเงิน/ดำคงความสดและธรรมชาติเหมือนเซ็นลงบนหน้าจอโดยตรง
         if (a > 0) {
-          const deepen = a < 220 ? 0.62 : 0.80;
-          d[idx] = Math.max(0, Math.round(d[idx] * deepen));
-          d[idx + 1] = Math.max(0, Math.round(d[idx + 1] * deepen));
-          d[idx + 2] = Math.max(0, Math.round(d[idx + 2] * deepen));
+          const bgEst = Math.max(175, paperData[p * 4]);
+          const alphaNorm = Math.max(0.22, a / 255);
+          for (let c = 0; c < 3; c++) {
+            const pureInk = (d[idx + c] - (1 - alphaNorm) * bgEst) / alphaNorm;
+            d[idx + c] = Math.max(0, Math.min(255, Math.round(pureInk)));
+          }
         }
       }
     }
