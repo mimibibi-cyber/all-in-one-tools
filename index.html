@@ -2,14 +2,14 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#090d16">
-<title>Privacy Studio Pro v2.3 — Complete Anti-Crash AI Suite</title>
+<title>Privacy Studio Pro v2.7 — Complete Anti-Crash AI Suite</title>
 <style>
   :root {
     --bg: #090d16;
@@ -25,7 +25,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0; padding: 0 0 88px 0;
+    margin: 0; padding: 0 0 calc(84px + env(safe-area-inset-bottom, 12px)) 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
     background: var(--bg); color: var(--text);
     overflow-x: hidden;
@@ -184,11 +184,21 @@
   }
 
   nav.bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-    background: rgba(9, 13, 22, 0.96); backdrop-filter: blur(14px);
-    border-top: 1px solid var(--border);
-    display: grid; grid-template-columns: repeat(7, 1fr);
-    padding: 6px 2px env(safe-area-inset-bottom, 6px) 2px;
+    position: fixed;
+    left: max(8px, env(safe-area-inset-left, 8px));
+    right: max(8px, env(safe-area-inset-right, 8px));
+    bottom: max(4px, env(safe-area-inset-bottom, 4px));
+    z-index: 50;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(96, 165, 250, 0.25);
+    border-radius: 18px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 6px 4px;
+    gap: 2px;
   }
   .nav-btn {
     background: none; border: none; color: var(--muted);
@@ -221,7 +231,7 @@
       </svg>
     </div>
     <span>Privacy Studio</span>
-    <span class="ver-badge" id="appVersionBadge">v2.3</span>
+    <span class="ver-badge" id="appVersionBadge">v2.7</span>
     <span class="badge" id="netBadge">OFFLINE READY</span>
   </div>
   <div class="sys-bar">
@@ -270,18 +280,45 @@
       </label>
       <div id="bgStatus" class="status-box"></div>
       <div id="bgWorkspace" class="hidden" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <label style="margin:0;color:#60a5fa;">ตัวช่วยเสริมความแม่นยำ:</label>
+          <button class="btn-xs" style="background:linear-gradient(135deg, rgba(139,92,246,0.25), rgba(59,130,246,0.25));color:#c4b5fd;border-color:rgba(139,92,246,0.45);" onclick="toggleGeminiPanel()">
+            <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+            Gemini AI จับเฉพาะข้อความ (AQ... / AIza...)
+          </button>
+        </div>
+
+        <div id="geminiAiBox" class="card hidden" style="background:var(--bg);border-color:rgba(139,92,246,0.45);margin-bottom:10px;padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <label style="margin:0;color:#c4b5fd;font-weight:700;">Gemini Vision AI — จดจำ API Key ถาวร (ขึ้นต้นด้วย AQ... หรือ AIza...)</label>
+            <button class="btn-xs" onclick="toggleGeminiPanel()">ปิด</button>
+          </div>
+          <p style="margin:0 0 8px 0;font-size:11.5px;color:var(--muted);">บันทึกคีย์อัตโนมัติใช้ได้ยาว (ไม่หายเมื่อกดเคลียร์อัปเดต) ช่วยชี้พิกัดข้อความ/ลายเซ็นและตัดพื้นหลังนอกกรอบออก 100%</p>
+          <div class="grid-2">
+            <div style="display:flex;gap:6px;">
+              <input type="password" id="geminiApiKeyInput" placeholder="วาง API Key (AQ... หรือ AIza...)" oninput="saveGeminiKey()" onchange="saveGeminiKey()" style="width:100%;background:var(--bg);color:var(--text);border:1px solid #374151;border-radius:10px;padding:9px 11px;font-size:13px;">
+              <button class="btn-xs" style="white-space:nowrap;" onclick="toggleKeyVisibility()">แสดง</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn" style="background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;" onclick="runGeminiTextIsolation()">สกัดด้วย Gemini AI</button>
+              <button class="btn btn-secondary" style="width:auto;padding:0 12px;" onclick="clearGeminiBoxFilter()">ล้างกรอบ</button>
+            </div>
+          </div>
+          <div id="geminiKeySavedBadge" style="font-size:11px;color:#34d399;margin-top:6px;display:none;">✓ บันทึก API Key แบบถาวรในเครื่องเรียบร้อยแล้ว</div>
+        </div>
+
         <div class="canvas-wrap"><canvas id="bgCanvas"></canvas></div>
         <div class="grid-2" style="margin-top:12px;">
           <div>
             <label>โหมดการลบพื้นหลัง (เลือกตามประเภทภาพ)</label>
             <select id="bgModeSelect" onchange="processBgByMode()">
-              <option value="doc_crisp">เอกสารสแกน / ตัวหนังสือ / ลายเซ็น (คมชัด ไม่ขาดบาง)</option>
+              <option value="doc_crisp">เอกสารสแกน / ตัวหนังสือ / ลายเซ็น (AI ตัดกระดาษ + เส้นคมชัด)</option>
               <option value="ai_subject">ภาพถ่ายบุคคล / สินค้า / วัตถุทั่วไป (AI ตัดขอบเนียน)</option>
             </select>
           </div>
           <div>
-            <label id="bgEdgeLabel">ความเข้มและตัดแสงเงากระดาษ (<span id="bgEdgeVal">32</span>%)</label>
-            <input type="range" id="bgEdgeRange" min="0" max="60" value="32" oninput="renderBgOutput()">
+            <label id="bgEdgeLabel">ความเข้มเส้นตัวอักษร / ตัดขอบ (<span id="bgEdgeVal">22</span>%)</label>
+            <input type="range" id="bgEdgeRange" min="0" max="60" value="22" oninput="renderBgOutput()">
           </div>
         </div>
         <div class="grid-2" style="margin-top:10px;">
@@ -890,7 +927,7 @@
 
 <script>
 // ==================== 1. VERSION MANAGER, OFFLINE PWA & MEMORY GUARD ====================
-const APP_VERSION = 'v2.3';
+const APP_VERSION = 'v2.7';
 
 async function clearCacheAndUpdateVersion() {
   try {
@@ -906,7 +943,7 @@ async function clearCacheAndUpdateVersion() {
         await caches.delete(name);
       }
     }
-    try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+    try { localStorage.removeItem('ps_cache'); sessionStorage.clear(); } catch (e) {}
     alert(`ล้าง Cache และข้อมูลเวอร์ชันเก่าเรียบร้อยแล้ว\nกำลังรีโหลดเป็นเวอร์ชันล่าสุด (${APP_VERSION})...`);
     const url = new URL(window.location.href);
     url.searchParams.set('v', APP_VERSION + '_' + Date.now());
@@ -919,6 +956,14 @@ async function clearCacheAndUpdateVersion() {
 (function initOfflinePWA() {
   const verEl = document.getElementById('appVersionBadge');
   if (verEl) verEl.textContent = APP_VERSION;
+  try {
+    const savedKey = getPersistedGeminiKey();
+    if (savedKey) {
+      document.getElementById('geminiApiKeyInput').value = savedKey;
+      const badge = document.getElementById('geminiKeySavedBadge');
+      if (badge) badge.style.display = 'block';
+    }
+  } catch (e) {}
 
   const manifest = {
     name: "Privacy Studio Pro " + APP_VERSION,
@@ -979,7 +1024,7 @@ function showStatus(id, msg) {
 }
 
 function purgeAllMemory() {
-  bgOrigImg = null; bgMaskCanvas = null; bgCurrentFile = null; upOrigImg = null; wmOrigImg = null;
+  bgOrigImg = null; bgMaskCanvas = null; bgCurrentFile = null; bgGeminiBoxes = null; upOrigImg = null; wmOrigImg = null;
   scanPages = []; currentScanImg = null; rsCurrentFile = null; rsOutputBlob = null; cvFiles = []; ocrOrigImg = null;
   document.querySelectorAll('canvas').forEach(c => { const ctx = c.getContext('2d'); ctx && ctx.clearRect(0,0,c.width,c.height); });
   document.querySelectorAll('input[type="file"]').forEach(i => i.value = '');
@@ -1020,19 +1065,113 @@ function shareCanvasFile(canvas, filename, mime) {
   canvas.toBlob(b => triggerShareOrSave(b, filename), mime, 0.96);
 }
 
-// ==================== 2. AI REMOVE BG (V1 ENGINE + ANTI-SHADOW PAPER ILLUMINATION) ====================
-let bgOrigImg = null, bgMaskCanvas = null, bgCurrentFile = null;
+// ==================== 2. AI REMOVE BG (HYBRID AI SUBJECT REGION + FULL-STROKE V2.3 DOC ENGINE) ====================
+let bgOrigImg = null, bgMaskCanvas = null, bgCurrentFile = null, bgGeminiBoxes = null;
+
+function toggleGeminiPanel() {
+  document.getElementById('geminiAiBox').classList.toggle('hidden');
+}
+
+function getPersistedGeminiKey() {
+  try {
+    const ls = localStorage.getItem('ps_gemini_api_key');
+    if (ls) return ls;
+    const match = document.cookie.match(/(?:^|; )ps_gemini_key=([^;]*)/);
+    return match ? decodeURIComponent(match[1]) : '';
+  } catch (e) { return ''; }
+}
+
+function saveGeminiKey() {
+  const val = document.getElementById('geminiApiKeyInput').value.trim();
+  try {
+    localStorage.setItem('ps_gemini_api_key', val);
+    document.cookie = `ps_gemini_key=${encodeURIComponent(val)}; max-age=31536000; path=/; SameSite=Lax`;
+    const badge = document.getElementById('geminiKeySavedBadge');
+    if (badge) badge.style.display = val ? 'block' : 'none';
+  } catch (e) {}
+}
+
+function toggleKeyVisibility() {
+  const inp = document.getElementById('geminiApiKeyInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function clearGeminiBoxFilter() {
+  bgGeminiBoxes = null;
+  document.getElementById('bgStatus').classList.remove('show');
+  renderBgOutput();
+}
+
+async function runGeminiTextIsolation() {
+  if (!bgOrigImg) return alert('กรุณาเลือกรูปภาพก่อนครับ');
+  const apiKey = document.getElementById('geminiApiKeyInput').value.trim();
+  if (!apiKey) return alert('กรุณากรอก API Key ก่อนใช้งานปุ่มเสริมครับ');
+  saveGeminiKey();
+
+  showStatus('bgStatus', 'กำลังส่งภาพให้ Gemini AI วิเคราะห์พิกัดตัวหนังสือและลายเซ็น...');
+  try {
+    const s = document.createElement('canvas');
+    const maxDim = 1024;
+    const scale = Math.min(1, maxDim / Math.max(bgOrigImg.naturalWidth, bgOrigImg.naturalHeight));
+    s.width = Math.round(bgOrigImg.naturalWidth * scale);
+    s.height = Math.round(bgOrigImg.naturalHeight * scale);
+    s.getContext('2d').drawImage(bgOrigImg, 0, 0, s.width, s.height);
+    const base64Data = s.toDataURL('image/jpeg', 0.85).split(',')[1];
+
+    const prompt = `Detect all handwritten signatures, stamps, and printed text blocks on the document. Ignore paper edges, desk background, shadows, and creases. Return ONLY a JSON array of bounding boxes using normalized coordinates [ymin, xmin, ymax, xmax] from 0 to 1000.`;
+
+    const isVertexExpress = apiKey.startsWith('AQ.');
+    const endpoint = isVertexExpress
+      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`
+      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+          ]
+        }],
+        generationConfig: { temperature: 0.1, response_mime_type: 'application/json' }
+      })
+    });
+
+    if (!resp.ok) {
+      const errTxt = await resp.text();
+      throw new Error(`HTTP ${resp.status}: ${errTxt.slice(0, 140)}`);
+    }
+
+    const data = await resp.json();
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+    const parsed = JSON.parse(rawText);
+    if (!Array.isArray(parsed) || !parsed.length) throw new Error('ไม่พบกลุ่มข้อความในภาพ');
+
+    bgGeminiBoxes = parsed.map(item => Array.isArray(item) ? item : item.box_2d).filter(b => Array.isArray(b) && b.length === 4);
+    document.getElementById('bgModeSelect').value = 'doc_crisp';
+    showStatus('bgStatus', `Gemini AI ตรวจพบกลุ่มข้อความ ${bgGeminiBoxes.length} จุด และสกัดเส้นหมึกคมชัดเรียบร้อย`);
+    renderBgOutput();
+  } catch (err) {
+    showStatus('bgStatus', 'เกิดข้อผิดพลาดในการเรียก Gemini AI: ' + err.message);
+  }
+}
 
 document.getElementById('bgFileInput').addEventListener('change', async (e) => {
   const file = e.target.files[0]; if (!file) return;
   bgCurrentFile = file;
   bgOrigImg = await loadImageFromFile(file);
   bgMaskCanvas = null;
+  bgGeminiBoxes = null;
 
   const isDocLike = detectDocumentScan(bgOrigImg);
   document.getElementById('bgModeSelect').value = isDocLike ? 'doc_crisp' : 'ai_subject';
   document.getElementById('bgWorkspace').classList.remove('hidden');
   await processBgByMode();
+  if (isDocLike && getPersistedGeminiKey()) {
+    await runGeminiTextIsolation();
+  }
 });
 
 function detectDocumentScan(img) {
@@ -1051,26 +1190,12 @@ function detectDocumentScan(img) {
     const spread = Math.max(r, g, b) - Math.min(r, g, b);
     if (lum > 175 && spread < 40) brightBgPixels++;
   }
-  return (brightBgPixels / total) > 0.48;
+  return (brightBgPixels / total) > 0.45;
 }
 
-async function processBgByMode() {
-  if (!bgOrigImg) return;
-  const mode = document.getElementById('bgModeSelect').value;
-  if (mode === 'doc_crisp') {
-    document.getElementById('bgEdgeLabel').innerHTML = `ความเข้มและตัดแสงเงากระดาษ (<span id="bgEdgeVal">${document.getElementById('bgEdgeRange').value}</span>%)`;
-    document.getElementById('bgStatus').classList.remove('show');
-    renderBgOutput();
-    return;
-  }
-
-  document.getElementById('bgEdgeLabel').innerHTML = `กำจัดขอบขาว / ความคมขอบ (<span id="bgEdgeVal">${document.getElementById('bgEdgeRange').value}</span>%)`;
-  if (bgMaskCanvas) {
-    renderBgOutput();
-    return;
-  }
-
-  showStatus('bgStatus', 'กำลังโหลด AI ลบพื้นหลังความละเอียดเต็ม (ทำงานบนเครื่อง 100%)...');
+async function ensureAiSubjectMask() {
+  if (bgMaskCanvas) return true;
+  showStatus('bgStatus', 'กำลังใช้ AI ตรวจจับบริเวณข้อความและตัดแผ่นกระดาษออก (ทำงานบนเครื่อง 100%)...');
   try {
     const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
     const resultBlob = await mod.removeBackground(bgCurrentFile, { output: { format: 'image/png', quality: 1 } });
@@ -1079,10 +1204,23 @@ async function processBgByMode() {
     bgMaskCanvas.width = bgOrigImg.naturalWidth; bgMaskCanvas.height = bgOrigImg.naturalHeight;
     bgMaskCanvas.getContext('2d').drawImage(maskImg, 0, 0, bgMaskCanvas.width, bgMaskCanvas.height);
     document.getElementById('bgStatus').classList.remove('show');
-    renderBgOutput();
+    return true;
   } catch (err) {
-    showStatus('bgStatus', 'เกิดข้อผิดพลาดในการโหลดโมเดล AI: ' + err.message);
+    showStatus('bgStatus', 'โหมดสำรองอัตโนมัติ (ไม่ใช้โมเดล AI): ' + err.message);
+    return false;
   }
+}
+
+async function processBgByMode() {
+  if (!bgOrigImg) return;
+  const mode = document.getElementById('bgModeSelect').value;
+  if (mode === 'doc_crisp') {
+    document.getElementById('bgEdgeLabel').innerHTML = `ความเข้มเส้นตัวอักษร / ตัดแสงเงา (<span id="bgEdgeVal">${document.getElementById('bgEdgeRange').value}</span>%)`;
+  } else {
+    document.getElementById('bgEdgeLabel').innerHTML = `กำจัดขอบขาว / ความคมขอบ (<span id="bgEdgeVal">${document.getElementById('bgEdgeRange').value}</span>%)`;
+  }
+  await ensureAiSubjectMask();
+  renderBgOutput();
 }
 
 function renderBgOutput() {
@@ -1102,8 +1240,26 @@ function renderBgOutput() {
   const d = origData.data;
 
   if (mode === 'doc_crisp') {
-    // 1. คำนวณความสว่างและความอิ่มตัวสีของแต่ละพิกเซล
+    // =========================================================================
+    // HYBRID AI-GUIDED DOCUMENT TEXT & SIGNATURE EXTRACTION
+    // 1. ใช้หน้ากาก AI (ขยายรัศมีครอบคลุม 28px) เพื่อตัดกระดาษทั้งแผ่นและพื้นโต๊ะทิ้งเหมือนโหมดภาพถ่าย
+    // 2. ภายในบริเวณที่ AI ตรวจพบ สกัดเส้นหมึกทุกเส้นจากภาพต้นฉบับด้วยสูตร v2.3 + Dilation เสริมเส้น
+    //    ทำให้ตัวอักษรที่เคยบางหรือแหว่งกลับมาเข้มเต็มครบทุกเส้น!
+    // =========================================================================
     const total = w * h;
+    let aiRegionData = null;
+
+    if (bgMaskCanvas) {
+      // ขยายขอบเขตหน้ากาก AI ออก 28px (Dilated AI Region) เพื่อไม่ให้ตัดโดนปลายหางตัวอักษรที่บาง
+      const dilCanvas = document.createElement('canvas');
+      dilCanvas.width = w; dilCanvas.height = h;
+      const dCtx = dilCanvas.getContext('2d');
+      const pad = Math.max(18, Math.round(Math.min(w, h) * 0.022));
+      dCtx.filter = `blur(${pad}px)`;
+      dCtx.drawImage(bgMaskCanvas, 0, 0);
+      aiRegionData = dCtx.getImageData(0, 0, w, h).data;
+    }
+
     const lum = new Float32Array(total);
     const sat = new Float32Array(total);
     for (let i = 0, p = 0; i < d.length; i += 4, p++) {
@@ -1112,8 +1268,7 @@ function renderBgOutput() {
       sat[p] = Math.max(r, g, b) - Math.min(r, g, b);
     }
 
-    // 2. สร้างแผนที่พื้นผิวแสงเงากระดาษแบบเรียบเนียน (Smooth Downsampled Paper Illumination Map)
-    // ย่อขนาดลงเหลือ ~96px เพื่อให้แสงเงาบนกระดาษเกลี่ยเข้าหากันเนียนสนิท ไม่มีรอยสี่เหลี่ยม/บล็อก
+    // สร้างแผนที่พื้นผิวแสงเงากระดาษแบบเรียบเนียน (v2.3 Smooth Paper Illumination Map)
     const pScale = Math.min(1, 96 / Math.max(w, h));
     const pw = Math.max(8, Math.round(w * pScale));
     const ph = Math.max(8, Math.round(h * pScale));
@@ -1125,7 +1280,6 @@ function renderBgOutput() {
       for (let px = 0; px < pw; px++) {
         const x0 = Math.floor(px / pScale);
         const x1 = Math.min(w - 1, Math.ceil((px + 1) / pScale));
-        // ใช้ค่าเปอร์เซ็นไทล์ที่ 85 (สว่างสุดของเนื้อกระดาษในช่องนั้น) เพื่อข้ามเส้นหมึกตัวหนังสือ
         let best1 = 0, best2 = 0;
         for (let y = y0; y <= y1; y++) {
           const row = y * w;
@@ -1139,16 +1293,13 @@ function renderBgOutput() {
       }
     }
 
-    // 3. ขยายแผนที่แสงเงากระดาษกลับเป็นขนาดเต็มด้วย Canvas Smooth Blur (กำจัดรอยต่อ 100%)
     const paperSmallCanvas = document.createElement('canvas');
     paperSmallCanvas.width = pw; paperSmallCanvas.height = ph;
     const spCtx = paperSmallCanvas.getContext('2d');
     const spImg = spCtx.createImageData(pw, ph);
     for (let i = 0; i < pw * ph; i++) {
       const v = Math.round(smallPaper[i]);
-      spImg.data[i * 4] = v;
-      spImg.data[i * 4 + 1] = v;
-      spImg.data[i * 4 + 2] = v;
+      spImg.data[i * 4] = spImg.data[i * 4 + 1] = spImg.data[i * 4 + 2] = v;
       spImg.data[i * 4 + 3] = 255;
     }
     spCtx.putImageData(spImg, 0, 0);
@@ -1162,56 +1313,78 @@ function renderBgOutput() {
     pfCtx.drawImage(paperSmallCanvas, 0, 0, w, h);
     const paperData = pfCtx.getImageData(0, 0, w, h).data;
 
-    // 4. สกัดหมึกตัวหนังสือและออบเจกต์ออกจากเงากระดาษ (รักษาโครงสร้างตัวอักษรคมชัดเหมือน v1 แต่ไร้เงา)
-    const shadowMargin = 22 + (edge * 0.42); // ตัดเงากระดาษอ่อนๆ ออกให้หมด
-    const inkGain = 1.85 + (edge * 0.025);
+    // ใช้เกณฑ์จับเส้นที่ไวขึ้น (shadowMargin ต่ำลง) เพราะ AI ตัดขอบกระดาษนอกบริเวณข้อความทิ้งให้แล้ว!
+    const shadowMargin = 14 + (edge * 0.38);
+    const inkGain = 2.25 + (edge * 0.03);
     const alphaBuf = new Uint8ClampedArray(total);
 
     for (let p = 0; p < total; p++) {
-      const localPaper = paperData[p * 4];
-      // ตัดขอบโต๊ะหรือพื้นหลังมืดสนิทนอกแผ่นกระดาษออก
-      if (localPaper < 95) {
+      // 1. ตรวจสอบว่าพิกเซลอยู่ในโซนข้อความ/ลายเซ็นที่ AI ตรวจพบหรือไม่ (ตัดกระดาษทั้งแผ่นทิ้ง)
+      if (aiRegionData && aiRegionData[p * 4 + 3] < 8) {
         alphaBuf[p] = 0;
         continue;
       }
 
-      // คำนวณความต่างเทียบกับแสงกระดาษณ จุดนั้นๆ (Flat-field)
+      const localPaper = paperData[p * 4];
+      if (localPaper < 90) {
+        alphaBuf[p] = 0;
+        continue;
+      }
+
       const darkness = localPaper - lum[p];
-      const colorInk = Math.max(0, sat[p] - 26) * 1.45;
+      const colorInk = Math.max(0, sat[p] - 20) * 1.65;
       const signal = Math.max(darkness, colorInk);
 
       if (signal <= shadowMargin) {
         alphaBuf[p] = 0;
       } else {
-        let norm = (signal - shadowMargin) / (shadowMargin * 1.15);
+        let norm = (signal - shadowMargin) / (shadowMargin * 0.95);
         norm = Math.max(0, Math.min(1, norm));
         const boosted = 1 - Math.pow(1 - norm, inkGain);
         alphaBuf[p] = Math.round(boosted * 255);
       }
     }
 
-    // 5. Sub-pixel Stroke Reinforcement (สูตรจาก v1: เสริมเส้นตัวหนังสือบางๆ ให้ต่อเนื่องไม่ขาด + ลบจุดฝุ่นเดี่ยว)
+    // 2. เสริมความหนาและความต่อเนื่องให้เส้นตัวอักษรที่บาง (Stroke Recovery & Thickening)
     for (let y = 1; y < h - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
         const p = y * w + x;
         const idx = p * 4;
         let a = alphaBuf[p];
 
+        const n1 = alphaBuf[p - 1], n2 = alphaBuf[p + 1], n3 = alphaBuf[p - w], n4 = alphaBuf[p + w];
+        const neighborMax = Math.max(n1, n2, n3, n4);
+
         if (a > 0) {
-          const n1 = alphaBuf[p - 1], n2 = alphaBuf[p + 1], n3 = alphaBuf[p - w], n4 = alphaBuf[p + w];
-          const neighborMax = Math.max(n1, n2, n3, n4);
-          // ถ้าเป็นจุดฝุ่นเดี่ยวๆ ไม่มีพิกเซลข้างเคียงเลย ให้ลบทิ้ง
-          if (neighborMax < 25 && a < 160) {
-            a = 0;
-          } else if (a > 20 && a < 235 && neighborMax > 195) {
-            // เสริมความต่อเนื่องให้เส้นตัวอักษรที่บางไม่ขาดกลาง
-            a = Math.min(255, Math.round(a * 0.55 + neighborMax * 0.45));
+          if (neighborMax < 20 && a < 150) {
+            a = 0; // ลบจุดฝุ่นเดี่ยว
+          } else if (neighborMax > 140) {
+            // ดึงความเข้มเส้นที่บางให้หนาชัดเต็มพิกเซล
+            a = Math.min(255, Math.max(a, Math.round(a * 0.45 + neighborMax * 0.65)));
           }
+        } else if (neighborMax > 210) {
+          // เติมเต็มรอยขาดเล็กๆ 1 พิกเซลบนเส้นปากกาที่บางมาก
+          a = Math.round(neighborMax * 0.55);
+        }
+
+        // หากเปิดใช้ Gemini AI กรองเฉพาะพิกัดข้อความ ให้ตัดส่วนนอกกรอบทิ้ง
+        if (a > 0 && bgGeminiBoxes && bgGeminiBoxes.length > 0) {
+          const ny = (y / h) * 1000;
+          const nx = (x / w) * 1000;
+          let insideAnyBox = false;
+          for (let b = 0; b < bgGeminiBoxes.length; b++) {
+            const [ymin, xmin, ymax, xmax] = bgGeminiBoxes[b];
+            if (ny >= ymin - 18 && ny <= ymax + 18 && nx >= xmin - 18 && nx <= xmax + 18) {
+              insideAnyBox = true;
+              break;
+            }
+          }
+          if (!insideAnyBox) a = 0;
         }
 
         d[idx + 3] = a;
         if (a > 0) {
-          const deepen = a < 220 ? 0.68 : 0.84;
+          const deepen = a < 220 ? 0.62 : 0.80;
           d[idx] = Math.max(0, Math.round(d[idx] * deepen));
           d[idx + 1] = Math.max(0, Math.round(d[idx + 1] * deepen));
           d[idx + 2] = Math.max(0, Math.round(d[idx + 2] * deepen));
